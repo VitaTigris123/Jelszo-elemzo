@@ -20,7 +20,7 @@ def entropy(pw: str) -> float:
         return 0.0
     c = Counter(pw)
     n = len(pw)
-    return -sum(v / n * math.log2(v / n) for v in c.values())
+    return max(0.0, -sum(v / n * math.log2(v / n) for v in c.values()))
 
 
 def charset_size(pw: str) -> int:
