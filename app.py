@@ -8,7 +8,7 @@ st.set_page_config(page_title="Jelszóerősség-vizsgáló", page_icon="🔐")
 st.title("🔐 Jelszóerősség-vizsgáló")
 st.caption("Valódi, használatban lévő jelszavadat ne írd be! A feldolgozás helyben fut.")
 
-pw = st.text_input("Jelszó", type="password", max-chars=40)
+pw = st.text_input("Jelszó", type="password", max_chars=40)
 
 if pw:
     with st.spinner("Elemzés..."):
