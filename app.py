@@ -1,4 +1,5 @@
 """Streamlit felület.  Indítás:  streamlit run app.py"""
+"""tesztelek"""
 import streamlit as st
 
 from pipeline import analyze
