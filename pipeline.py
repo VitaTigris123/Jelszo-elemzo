@@ -22,6 +22,7 @@ def analyze(pw: str) -> dict:
     x = [extract_vector(pw) + [bits]]
     proba = _clf.predict_proba(x)[0]                       # 2. modell
     strength = int(_clf.classes_[proba.argmax()])
+    confidence = float(proba.max())
     weak = weaknesses(pw)
 
     # Szabályalapú védőháló: az egyértelműen gyenge jelszót a modell sem minősítheti erősebbnek
@@ -32,12 +33,16 @@ def analyze(pw: str) -> dict:
         weak = [f"kritikus: {reason}"] + weak
         strength = 0
 
+    # 12 karakternél rövidebb jelszónál a százalékos érték ne érhesse el a 100%-ot
+    if len(pw) < 12:
+        confidence = min(confidence, 0.94)
+
     report = {
         "length": len(pw),
         "entropy": entropy(pw),
         "bits": bits,
         "strength": strength,
-        "confidence": float(proba.max()),
+        "confidence": confidence,
         "proba": dict(zip(map(int, _clf.classes_), map(float, proba))),
         "weaknesses": weak,
         "override": override,
