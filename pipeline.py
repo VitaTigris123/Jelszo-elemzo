@@ -3,6 +3,7 @@ import joblib
 
 from features import extract_vector, weaknesses, entropy
 from llm import explain
+from override import severe_weakness
 
 _markov = None
 _clf = None
@@ -21,6 +22,16 @@ def analyze(pw: str) -> dict:
     x = [extract_vector(pw) + [bits]]
     proba = _clf.predict_proba(x)[0]                       # 2. modell
     strength = int(_clf.classes_[proba.argmax()])
+    weak = weaknesses(pw)
+
+    # Szabályalapú védőháló: az egyértelműen gyenge jelszót a modell sem minősítheti erősebbnek
+    override = None
+    reason = severe_weakness(pw)
+    if reason and strength > 0:
+        override = reason
+        weak = [f"kritikus: {reason}"] + weak
+        strength = 0
+
     report = {
         "length": len(pw),
         "entropy": entropy(pw),
@@ -28,7 +39,8 @@ def analyze(pw: str) -> dict:
         "strength": strength,
         "confidence": float(proba.max()),
         "proba": dict(zip(map(int, _clf.classes_), map(float, proba))),
-        "weaknesses": weaknesses(pw),
+        "weaknesses": weak,
+        "override": override,
     }
     report["text"] = explain(report)                       # 3. modell
     return report

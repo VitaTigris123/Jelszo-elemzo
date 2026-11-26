@@ -15,14 +15,19 @@ if pw:
         r = analyze(pw)
 
     color = {0: "red", 1: "orange", 2: "green"}[r["strength"]]
-    st.markdown(f"### Erősség: :{color}[{LABELS[r['strength']]}] ({r['confidence']:.0%})")
+    if r.get("override"):
+        st.markdown(f"### Erősség: :{color}[{LABELS[r['strength']]}] (szabály alapján)")
+        st.warning(f"A szabályalapú ellenőrzés felülbírálta a modellt: a jelszó {r['override']}.")
+    else:
+        st.markdown(f"### Erősség: :{color}[{LABELS[r['strength']]}] ({r['confidence']:.0%})")
 
     c1, c2, c3 = st.columns(3)
     c1.metric("Hossz", r["length"])
     c2.metric("Entrópia", f"{r['entropy']:.2f}")
     c3.metric("Bit/karakter (Markov)", f"{r['bits']:.2f}")
 
-    st.progress(r["proba"].get(2, 0.0), text="Az 'erős' osztály valószínűsége")
+    if not r.get("override"):
+        st.progress(r["proba"].get(2, 0.0), text="Az 'erős' osztály valószínűsége")
 
     st.subheader("Felismert gyenge elemek")
     if r["weaknesses"]:

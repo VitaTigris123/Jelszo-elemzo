@@ -12,11 +12,15 @@ LABELS = {0: "gyenge", 1: "közepes", 2: "erős"}
 
 def build_prompt(report: dict) -> str:
     gyenge = "\n".join(f"- {w}" for w in report["weaknesses"]) or "- nem találtunk kiugró gyengeséget"
+    if report.get("override"):
+        erosseg = f"gyenge (a szabályalapú ellenőrzés döntött, mert a jelszó {report['override']})"
+    else:
+        erosseg = f"{LABELS[report['strength']]} ({report['confidence']:.0%} biztonsággal)"
     return f"""Te egy jelszóbiztonsági tanácsadó vagy. Írj röviden, magyarul, közérthetően értékelést.
 Csak az alábbi elemzési adatokra támaszkodj, ne találj ki új gyengeséget, és ne kérd el a jelszót.
 
 Hossz: {report['length']} karakter
-Modell által becsült erősség: {LABELS[report['strength']]} ({report['confidence']:.0%} biztonsággal)
+Erősség: {erosseg}
 Kitalálhatóság: {report['bits']:.2f} bit/karakter (kisebb = könnyebben kitalálható)
 Felismert gyenge elemek:
 {gyenge}
